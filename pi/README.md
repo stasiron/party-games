@@ -4,8 +4,7 @@ Raspberry Pi działa jako serwer imprezowy offline: hotspot Wi-Fi + serwowanie a
 Auth/Firestore odpowiada tylko za konto i reconnect poza krytycznym flow rozgrywki realtime.
 
 Powiązane:
-- główny opis projektu: [`../../README.md`](../../README.md)
-- reguły implementacyjne: [`../../.cursorrules`](../../.cursorrules)
+- główny opis projektu: [`../README.pl.md`](../README.pl.md)
 
 ---
 

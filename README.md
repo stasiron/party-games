@@ -1,63 +1,71 @@
 # Party Games
 
-Imprezowa aplikacja webowa (React + Firebase RTDB) z dynamicznymi pokojami, kontami graczy i trybem offline na Raspberry Pi (PartBox).
+*[Polska wersja README](README.pl.md)*
 
-## Szybki start (dev)
+A party web app with live rooms, player accounts and an offline mode on a Raspberry Pi (PartBox). Everyone joins a room from their own phone by code or QR code. The interface is available in English and Polish.
+
+**[Live demo](https://party-games-3mbd.vercel.app/)**
+
+## Games
+
+Impostor, Mafia, Dark Stories, Never Have I Ever, Truth or Dare, Who Would Rather, Just One, Top Ten, Telepathy, Sing It, Jungle Speed and a "who's fastest" game (`kto-najpredzej`). Each game lives in its own folder in [`src/games/`](src/games).
+
+## Tech stack
+
+- React + Vite
+- Firebase Realtime Database for live room state, Firebase Auth and Firestore for accounts and reconnecting
+- PWA (manifest and service worker)
+- Raspberry Pi build that runs fully offline: a Wi-Fi hotspot, the static app and a local database sync
+
+## Quick start (development)
 
 ```bash
 npm install
 npm run dev
 ```
 
-Aplikacja domyślnie: `http://localhost:5173`
+The app runs at `http://localhost:5173` by default.
 
-## Build i lint
+## Build and lint
 
 ```bash
 npm run build
 npm run lint
 ```
 
-Build pod Malinę (PartBox):
+Build for the Raspberry Pi (PartBox):
 
 ```bash
 npm run build:pi
 ```
 
-PWA (manifest + service worker) jest domyślnie **włączone** w `npm run build`, **wyłączone** w `build:pi` (`VITE_ENABLE_PWA=false`). Szczegóły: [`docs/PWA.md`](../docs/PWA.md).
+The PWA is **on** in `npm run build` and **off** in `build:pi` (`VITE_ENABLE_PWA=false`), because the Pi hotspot serves plain HTTP.
 
-## Zmienne środowiskowe (Vite)
+## Environment variables (Vite)
 
-| Zmienna | Domyślnie | Opis |
+| Variable | Default | Description |
 |---------|-----------|------|
-| `VITE_ENABLE_PWA` | `true` (brak = wł.) | Manifest + service worker |
-| `VITE_FIREBASE_*` | wartości w `client.ts` | Konfiguracja Firebase |
+| `VITE_ENABLE_PWA` | `true` (unset = on) | Manifest + service worker |
+| `VITE_FIREBASE_*` | values in `client.ts` | Firebase configuration |
 
-Plik `.env.pi` ustawia `VITE_ENABLE_PWA=false` dla buildu PartBox.
+`.env.pi` sets `VITE_ENABLE_PWA=false` for the PartBox build.
 
-## Load test RTDB
-
-Z root monorepo (wymaga JDK 21+ do emulatora):
-
-```bash
-npm run load-test:smoke
-```
-
-Zobacz [`docs/CAPACITY.md`](../docs/CAPACITY.md) i [`tools/load-test/README.md`](../tools/load-test/README.md).
-
-## Firebase (reguły)
+## Firebase rules
 
 ```bash
 firebase deploy --only database
 firebase deploy --only firestore:rules
 ```
 
-## Wersja
+## Version
 
-Źródło prawdy: `version.json` (obecnie widoczna w UI po zbudowaniu).
+Source of truth: `version.json` (shown in the UI after building). Version history (in Polish): [`docs/HISTORIA-WERSJI.txt`](docs/HISTORIA-WERSJI.txt).
 
-## Dokumentacja
+## Documentation
 
-- Pełny opis produktu i architektury: repozytorium nadrzędne `Paty-Games` (monorepo z testami Playwright)
-- Deploy Raspberry Pi: [`pi/README.md`](pi/README.md)
-- RTDB rules: [`database.rules.json`](database.rules.json)
+- Raspberry Pi deployment (in Polish): [`pi/README.md`](pi/README.md)
+- Realtime Database rules: [`database.rules.json`](database.rules.json)
+
+## License
+
+© 2026 Stanislaw Zelasko. All rights reserved. The source code is public for viewing. Contact the author before reusing it.
