@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 
 import { ref } from 'firebase/database';
 
-import { set, get, update } from '../../lib/rtdb';
+import { update } from '../../lib/rtdb';
 
 import { db } from '../../lib/firebase';
 
@@ -13,7 +13,6 @@ import { useRoomGameState } from '../../lib/useRoomGameState';
 
 import { usePiGameSession } from '../../lib/usePiGameSession';
 
-import ConfirmButton from '../../components/ConfirmButton';
 
 import GameRules from '../../components/GameRules';
 import GameRulesList from '../../components/GameRulesList';
@@ -41,7 +40,6 @@ function Mafia({
     gameId = 'mafia',
     myPlayerId,
     tablePlayers = [],
-    isRoomLocked = false,
     roomId,
     shareOptions,
 }) {

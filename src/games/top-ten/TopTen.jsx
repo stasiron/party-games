@@ -69,7 +69,6 @@ function getPrivateRating(privateEntry) {
 function TopTen({
     isHost,
     canManageRoom = isHost,
-    hasAdminPowers = false,
     onLeave,
     gameId = 'top-ten',
     myPlayerId,

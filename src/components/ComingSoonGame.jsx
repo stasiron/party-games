@@ -1,4 +1,3 @@
-import ConfirmButton from './ConfirmButton';
 import GameRules from './GameRules';
 import { useLocale } from '../locales/LocaleContext';
 import GameRoomExitBar from './GameRoomExitBar';

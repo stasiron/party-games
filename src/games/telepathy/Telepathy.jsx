@@ -7,7 +7,6 @@ import { useRoomGameState } from '../../lib/useRoomGameState';
 import { usePiGameSession } from '../../lib/usePiGameSession';
 import { useRtdbSync } from '../../lib/useRtdbSync';
 import { useLocale } from '../../locales/LocaleContext';
-import ConfirmButton from '../../components/ConfirmButton';
 import GameRules from '../../components/GameRules';
 import GameRulesList from '../../components/GameRulesList';
 import { HostShareOptions } from '../../components/RoomInviteQR';

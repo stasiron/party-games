@@ -7,7 +7,6 @@ import { resolveNextDeckItemFromState } from '../../lib/deckStateUtils';
 import { useShuffledQuestionDeck } from '../../lib/useShuffledQuestionDeck';
 import { useCategorySelection } from '../../lib/useCategorySelection';
 import { useLocale } from '../../locales/LocaleContext';
-import ConfirmButton from '../../components/ConfirmButton';
 import GameRules from '../../components/GameRules';
 import GameRulesList from '../../components/GameRulesList';
 import GameCategoryLobby from '../../components/GameCategoryLobby';
@@ -39,7 +38,6 @@ export default function DeckQuestionGame({
     onHostNext = null,
     nextButtonLabel = null,
     rootClassName = '',
-    hasAdminPowers = false,
     myPlayerId = null,
     tablePlayers = [],
 }) {

@@ -28,7 +28,6 @@ export default function AdminDeckControlPanel({
     tablePlayers = [],
     previewContent = null,
     contentByCategory = null,
-    safeMode = false,
     deckSkipOptions = {},
     busy = false,
 }) {
@@ -58,7 +57,7 @@ export default function AdminDeckControlPanel({
     }, [roomId, busy]);
 
     const handleRejectNext = useCallback(async () => {
-        let updates = null;
+        let updates;
         if (gameId === 'truth-or-dare' && contentByCategory) {
             updates = buildSkipTodNextPreviewUpdates(roomData, roomId, contentByCategory);
         } else {

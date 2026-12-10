@@ -3,7 +3,6 @@ import { buildDeckFromContentMap, getSingItCategories } from '../../lib/gameCont
 import { useLocale } from '../../locales/LocaleContext';
 import { useShuffledQuestionDeck } from '../../lib/useShuffledQuestionDeck';
 import { useCategorySelection } from '../../lib/useCategorySelection';
-import ConfirmButton from '../../components/ConfirmButton';
 import GameRules from '../../components/GameRules';
 import GameRulesList from '../../components/GameRulesList';
 import CategorySelectionGrid from '../../components/CategorySelectionGrid';

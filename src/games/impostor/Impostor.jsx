@@ -8,6 +8,7 @@ import { useLocale } from '../../locales/LocaleContext';
 import { useRoomGameState } from '../../lib/useRoomGameState';
 import { useRoomSettings } from '../../lib/useRoomSettings';
 import { buildRoundState } from './engine';
+import impostorFallback from '../../data/games/impostor.json';
 import ConfirmButton from '../../components/ConfirmButton';
 import GameRules from '../../components/GameRules';
 import GameRulesList from '../../components/GameRulesList';

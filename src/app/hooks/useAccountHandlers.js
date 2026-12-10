@@ -10,7 +10,6 @@ export function useAccountHandlers({
     authUser,
     setAuthBusy,
     setAuthStatus,
-    setAccountNickname,
     setNicknameSavedAt,
     setPlayerName,
     t,

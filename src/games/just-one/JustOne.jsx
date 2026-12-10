@@ -14,7 +14,6 @@ import {
     getPrivateWord,
 } from '../../lib/usePrivateGameState';
 import { useCategorySelection } from '../../lib/useCategorySelection';
-import ConfirmButton from '../../components/ConfirmButton';
 import GameRules from '../../components/GameRules';
 import GameRulesList from '../../components/GameRulesList';
 import SharedPhoneRoleReveal from '../../components/SharedPhoneRoleReveal';

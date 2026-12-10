@@ -8,15 +8,12 @@ import {
     roomPublicPath,
 } from '../../lib/roomIndex';
 import {
-    normalizeJoinMode,
-    normalizeAdmission,
     cycleAdmission,
     needsPasswordFromList,
     needsApprovalToJoin,
     isRoomClosedForNewPlayers,
     canJoinFromList,
     defaultShowCodeInList,
-    showRoomCodeInList,
 } from '../../lib/roomAccess';
 import {
     hashRoomPassword,
@@ -26,7 +23,7 @@ import {
     MAX_ROOM_PASSWORD_LENGTH,
 } from '../../lib/roomPassword';
 import { isGameCreationEnabled, isGameJoinEnabled } from '../../lib/cmsConfig.js';
-import { getComingSoonMessage, isGameComingSoon } from '../../lib/gameCatalog.js';
+import { getComingSoonMessage } from '../../lib/gameCatalog.js';
 import { resolveGameId, isPlayableGameId } from '../../data/gameIds.js';
 import { prefetchGameChunk } from '../../lib/prefetchGameChunk';
 import { getJoinGraceMs } from '../../lib/lowPower';

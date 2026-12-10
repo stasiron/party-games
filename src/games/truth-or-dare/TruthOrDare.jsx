@@ -25,7 +25,6 @@ import {
     TOD_POOL_VERSION,
 } from './engine';
 import { resolveNextTurnPlayerName } from '../../lib/playerNames';
-import ConfirmButton from '../../components/ConfirmButton';
 import GameRules from '../../components/GameRules';
 import GameRulesList from '../../components/GameRulesList';
 import GameCategoryLobby from '../../components/GameCategoryLobby';
@@ -59,7 +58,6 @@ function TruthOrDare({
     vibrationEnabled,
     roomId,
     shareOptions,
-    hasAdminPowers = false,
 }) {
     const { gameContent, t } = useLocale();
     const truthOrDareSection = gameContent.truthOrDare;
