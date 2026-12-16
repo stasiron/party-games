@@ -8,7 +8,7 @@ Target Branch: refactor/optimize-unify
 ## 1. Cel i zakres
 - Zero błędów i ostrzeżeń `eslint` (dziś 108 błędów, 36 ostrzeżeń → CI na `main` jest czerwone).
 - Naprawić realne bugi znalezione przy analizie (niżej).
-- Usunąć zduplikowane moduły (11 shimów re-export w `src/lib/`).
+- Usunąć zduplikowane moduły (12 shimów re-export w `src/lib/`).
 - Jedna wersja: `version.json` = `package.json`, skrypt sprawdzający w CI.
 - Spójne skrypty root ↔ submoduł.
 - Na koniec przegląd „co jest przekombinowane” (raport, bez zmian w kodzie).
@@ -59,7 +59,7 @@ Poza zakresem: dzielenie dużych plików (App.jsx 1229 linii, CmsApp, JustOne, T
   *Depends on:* 2
   *Verify:* `npm run version:check && npx eslint scripts/version.mjs && node scripts/version.mjs set 9.9.9 && npm run version:check && git checkout -- package.json version.json`
 
-- [ ] **Step 8:** Usunąć 11 shimów re-export z `src/lib/` (`roomAccess`, `roomCleanup`, `roomIndex`, `roomPassword`, `roomPublicSync`, `useRoomSnapshot`, `useRoomGameState`, `useRoomSettings` → `src/lib/room/*`; `justOneState`, `telepathyState`, `topTenState` → `src/games/*/state.js`) i przepiąć ~49 importów na właściwe ścieżki. Sprawdzić też `tests/helpers` w root tylko do odczytu i zanotować w commicie, jeśli importują shimy. — `src/lib/*.js` (11 plików shim), importujące pliki w `src/**`
+- [ ] **Step 8:** Usunąć 12 shimów re-export z `src/lib/` (`roomAccess`, `roomPrivateState`, `roomCleanup`, `roomIndex`, `roomPassword`, `roomPublicSync`, `useRoomSnapshot`, `useRoomGameState`, `useRoomSettings` → `src/lib/room/*`; `justOneState`, `telepathyState`, `topTenState` → `src/games/*/state.js`) i przepiąć ~49 importów na właściwe ścieżki. Sprawdzić też `tests/helpers` w root tylko do odczytu i zanotować w commicie, jeśli importują shimy. — `src/lib/*.js` (12 plików shim), importujące pliki w `src/**`
   *Agent:* claude-sonnet
   *Depends on:* 3, 4, 5, 6
   *Verify:* `! grep -lE "^export \* from '\.\.?/(room|games)/" src/lib/*.js && npm run lint && npm run build`
