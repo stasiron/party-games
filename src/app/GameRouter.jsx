@@ -43,6 +43,7 @@ const Telepathy = lazy(() => import('../games/telepathy/Telepathy'));
 const JustOne = lazy(() => import('../games/just-one/JustOne'));
 const SingIt = lazy(() => import('../games/sing-it/SingIt'));
 const TopTen = lazy(() => import('../games/top-ten/TopTen'));
+const Dublet = lazy(() => import('../games/dublet/Dublet'));
 const ComingSoonGame = lazy(() => import('../components/ComingSoonGame'));
 
 function GameRouter({
@@ -137,6 +138,10 @@ function GameRouter({
 
             {selectedGameType === 'top-ten' && (
                 <TopTen {...roomProps} />
+            )}
+
+            {selectedGameType === 'dublet' && (
+                <Dublet {...roomProps} />
             )}
 
             {selectedGameType && isGameComingSoon(selectedGameType) && currentGameMeta && (

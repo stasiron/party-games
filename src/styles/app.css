@@ -1994,6 +1994,18 @@ button:active:not(:disabled):not(.btn-accent):not(.settings-preset) {
     animation: fadeIn 0.25s ease;
 }
 
+.collapsible-section__body--plain {
+    padding: 0;
+    margin-top: 12px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    color: inherit;
+    animation: none;
+}
+
 .collapsible-section__body .settings-toggle {
     background: var(--overlay-toggle-bg) !important;
     border-color: var(--overlay-toggle-border) !important;
@@ -2477,7 +2489,8 @@ button:active:not(:disabled):not(.btn-accent):not(.settings-preset) {
 }
 
 .admin-next-preview {
-    margin: 1rem 0 0.5rem;
+    margin: 2rem 0 0;
+    padding-top: 0.75rem;
 }
 
 .admin-next-preview__title {
@@ -5057,6 +5070,250 @@ html.low-power .server-busy__orb {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
+}
+
+/* =========================================
+   DUBLET
+   ========================================= */
+.dublet-game .dublet-pile-meta {
+    text-align: center;
+    margin: 0 0 0.75rem;
+    opacity: 0.9;
+}
+
+.dublet-table {
+    display: grid;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.dublet-table__label {
+    margin: 0 0 0.5rem;
+    text-align: center;
+    font-size: 0.9rem;
+    opacity: 0.85;
+}
+
+.dublet-table__stats {
+    margin: 0.65rem 0 0;
+    text-align: center;
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+.dublet-card-face {
+    position: relative;
+    margin: 0 auto;
+    width: min(88vw, 320px);
+    aspect-ratio: 1;
+    border-radius: var(--radius-lg);
+    background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
+    border: 2px solid rgba(255, 255, 255, 0.14);
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.dublet-card-face--lg {
+    width: min(88vw, 320px);
+}
+
+.dublet-card-face--md {
+    width: min(72vw, 260px);
+}
+
+.dublet-card-face--empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.45;
+}
+
+.dublet-card-face__placeholder {
+    font-size: 3rem;
+    opacity: 0.5;
+}
+
+.dublet-card-face__symbols {
+    position: absolute;
+    inset: 0;
+}
+
+.dublet-card-face__symbol {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    aspect-ratio: 1;
+    padding: 0;
+    margin: 0;
+    line-height: 1;
+    user-select: none;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 0.4rem;
+    background: rgba(255, 255, 255, 0.1);
+    transform: translate(-50%, -50%) rotate(var(--dublet-rotate, 0deg));
+    container-type: inline-size;
+    cursor: default;
+    overflow: hidden;
+}
+
+.dublet-card-face__symbol-emoji {
+    display: block;
+    font-size: 52cqw;
+    line-height: 1;
+    pointer-events: none;
+}
+
+button.dublet-card-face__symbol {
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+}
+
+button.dublet-card-face__symbol:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.32);
+}
+
+button.dublet-card-face__symbol:active:not(:disabled) {
+    transform: translate(-50%, -50%) rotate(var(--dublet-rotate, 0deg)) scale(1.06);
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.dublet-card-face__symbol--hit {
+    outline: 2px solid var(--color-accent, #7cf);
+    border-color: var(--color-accent, #7cf);
+}
+
+.dublet-table__player--ok {
+    box-shadow: 0 0 0 2px rgba(72, 199, 116, 0.55);
+}
+
+.dublet-table__player--bad {
+    box-shadow: 0 0 0 2px rgba(255, 88, 88, 0.55);
+}
+
+.dublet-last-match {
+    text-align: center;
+    margin: 0 0 0.75rem;
+    font-size: 0.92rem;
+}
+
+.dublet-last-match--ok {
+    color: #7ddea0;
+}
+
+.dublet-last-match--bad {
+    color: #ff9b9b;
+}
+
+.dublet-scoreboard-wrap {
+    margin-bottom: 0.75rem;
+}
+
+.dublet-scoreboard-wrap__title {
+    margin: 0 0 0.5rem;
+    font-weight: 700;
+}
+
+.dublet-scoreboard {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.35rem;
+}
+
+.dublet-scoreboard__row {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.92rem;
+}
+
+.dublet-scoreboard__stats {
+    opacity: 0.85;
+    white-space: nowrap;
+}
+
+.dublet-winner {
+    text-align: center;
+    margin-bottom: 0.75rem;
+    animation: dublet-winner-in 0.45s ease;
+}
+
+.dublet-winner__title {
+    margin: 0 0 0.35rem;
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+.dublet-winner__names {
+    margin: 0;
+    font-size: 1rem;
+}
+
+@keyframes dublet-winner-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.dublet-settings {
+    display: grid;
+    gap: 0.65rem;
+    margin-bottom: 0.75rem;
+    width: 100%;
+}
+
+.dublet-choice-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+}
+
+.dublet-choice-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+    text-align: left;
+}
+
+.dublet-choice-btn[aria-expanded="true"] {
+    margin-bottom: 0 !important;
+}
+
+.dublet-choice-btn__hint {
+    font-size: 0.82rem;
+    font-weight: normal;
+    opacity: 0.85;
+}
+
+.dublet-settings__title {
+    margin: 0;
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+
+.dublet-settings__hint,
+.dublet-settings__players-hint {
+    margin: 0;
+    font-size: 0.88rem;
+    opacity: 0.85;
+}
+
+.dublet-settings__stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.dublet-settings__stepper-value {
+    min-width: 1.5rem;
+    text-align: center;
+    font-weight: 700;
+    font-size: 1.1rem;
 }
 
 .cms-shell {

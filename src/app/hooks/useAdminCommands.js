@@ -98,11 +98,12 @@ export function useAdminCommands({
 
         const isBypassToggle = cleanedCmd === 'BYPASS';
         const isHelp = cleanedCmd === 'HELP';
-        if (!isBypassToggle && !isHelp && !adminBypassRef.current) {
+        const isCls = cleanedCmd === 'CLS';
+        if (!isBypassToggle && !isHelp && !isCls && !adminBypassRef.current) {
             setAdminCommand('');
             return;
         }
-        if (!isBypassToggle && !isHelp && !isAdminCommandEnabled(cmsConfig, rawCmd)) {
+        if (!isBypassToggle && !isHelp && !isCls && !isAdminCommandEnabled(cmsConfig, rawCmd)) {
             setLobbyMessage(t('cms.commandBlocked'));
             setAdminCommand('');
             return;
@@ -353,6 +354,12 @@ export function useAdminCommands({
                 setLobbyMessage(t(turningOn ? 'admin.puppetOnDone' : 'admin.puppetOffDone', {
                     roomId: selectedGame,
                 }));
+                finishAdminCommand();
+                return;
+            }
+
+            if (cleanedCmd === 'CLS') {
+                setLobbyMessage('');
                 finishAdminCommand();
                 return;
             }

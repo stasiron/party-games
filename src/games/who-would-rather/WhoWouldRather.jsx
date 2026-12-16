@@ -13,7 +13,7 @@ import ConfirmButton from '../../components/ConfirmButton';
 import GameRules from '../../components/GameRules';
 import GameRulesList from '../../components/GameRulesList';
 import GameCategoryLobby from '../../components/GameCategoryLobby';
-import AdminDeckControlPanel from '../../components/AdminDeckControlPanel';
+import { AdminDeckControlRegistration } from '../../context/AdminDeckControlContext';
 import TurnHeader from '../../components/TurnHeader';
 import { HostShareOptions } from '../../components/RoomInviteQR';
 import { isTurnForPhoneOwner, isCurrentPlayerGuest } from '../../lib/guestPlayers';
@@ -219,20 +219,6 @@ function WhoWouldRather({
                         </div>
                     </div>
 
-                    <AdminDeckControlPanel
-                        roomData={roomData}
-                        roomId={roomId}
-                        gameId="who-would-rather"
-                        myPlayerId={myPlayerId}
-                        tablePlayers={tablePlayers}
-                        previewContent={previewContent}
-                        busy={rtdbBusy}
-                        deckSkipOptions={{
-                            indexKey: 'currentDilemmaIndex',
-                            legacyDeckKey: 'shuffledDilemmas',
-                        }}
-                    />
-
                     {isHost && (
                         <div className="game-host-controls">
                             <div className="game-nav-row wwr-nav-buttons">
@@ -268,6 +254,20 @@ function WhoWouldRather({
                 canManageRoom={canManageRoom}
                 onLeave={onLeave}
                 forceResetTable={forceResetTable}
+            />
+
+            <AdminDeckControlRegistration
+                roomData={roomData}
+                roomId={roomId}
+                gameId="who-would-rather"
+                myPlayerId={myPlayerId}
+                tablePlayers={tablePlayers}
+                previewContent={previewContent}
+                busy={rtdbBusy}
+                deckSkipOptions={{
+                    indexKey: 'currentDilemmaIndex',
+                    legacyDeckKey: 'shuffledDilemmas',
+                }}
             />
         </div>
     );

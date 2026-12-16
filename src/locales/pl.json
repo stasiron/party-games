@@ -168,6 +168,7 @@
     "waitForHostJustOne": "Czekamy aż Host wybierze kategorie i wystartuje grę…",
     "waitForHostSingIt": "Czekamy aż Host wybierze kategorie i wystartuje grę…",
     "waitForHostTopTen": "Czekamy aż Host wybierze kategorie i wylosuje hasło…",
+    "waitForHostDublet": "Czekamy aż Host ustawi talię i rozpocznie Dublet…",
     "categoriesShow": "▼ Kategorie ({{selected}}/{{total}})",
     "categoriesHide": "▲ Ukryj kategorie",
     "categoriesLead": "Domyślnie zaznaczone są wszystkie — odznacz te, których nie chcesz w rundzie."
@@ -221,6 +222,43 @@
     "jungleSpeed": {
       "startButton": "Rozdaj karty i rozpocznij Jungle Speed",
       "needPlayers": "Potrzebujesz co najmniej 2 graczy przy stole."
+    },
+    "dublet": {
+      "settingsShow": "▼ Ustawienia talii (rozmiar, kary, emotki)",
+      "settingsHide": "▲ Ukryj ustawienia talii",
+      "deckSizeModeTitle": "Rozmiar talii",
+      "deckSizeMode": {
+        "auto": "Automatyczny",
+        "autoHint": "Dobiera talię do liczby graczy przy stole.",
+        "manual": "Ręczny",
+        "manualHint": "Sam wybierasz rozmiar talii."
+      },
+      "autoDeckHint": "Dla {{count}} graczy: {{cards}} kart · {{symbols}} symbole",
+      "deckCardCountTitle": "Liczba kart w talii",
+      "manualDeckHint": "Zakres {{min}}–{{max}} kart · {{symbols}} symboli na kartę",
+      "deckPreset": {
+        "small": "Mała",
+        "medium": "Średnia",
+        "full": "Pełna"
+      },
+      "deckPresetMeta": "{{cards}} kart · {{symbols}} symbole",
+      "penaltyTitle": "Kara za błąd (punkty)",
+      "penaltyHint": "Zły symbol odejmuje punkty — dobre trafienie dodaje +1.",
+      "emojiCategoryTitle": "Kategoria emotikon",
+      "emojiCategory": {
+        "faces": "😀 Twarze",
+        "food": "🍕 Jedzenie",
+        "objects": "⚽ Przedmioty",
+        "animals": "🐶 Zwierzęta",
+        "nature": "🌳 Natura"
+      },
+      "playersHint": "Graczy przy stole: {{count}}",
+      "startButton": "Potasuj talię i rozpocznij Dublet",
+      "starting": "Tasowanie…",
+      "needPlayers": "Potrzebujesz co najmniej 2 graczy przy stole.",
+      "deckTooSmall": "Wybrana talia jest za mała na liczbę graczy — wybierz większą.",
+      "startError": "Nie udało się rozpocząć gry — sprawdź połączenie z bazą.",
+      "startErrorPermission": "Baza odrzuciła zapis (reguły Firebase). Wdróż database.rules.json: firebase deploy --only database"
     },
     "singIt": {
       "settingsShow": "▼ Ustawienia wyświetlania hasła",
@@ -437,7 +475,7 @@
     "puppetNotStarted": "❌ PUPPET: gra nie jest jeszcze rozpoczęta.",
     "puppetOnDone": "🎭 Konsola: PUPPET ON — sterowanie włączone ({{roomId}}).",
     "puppetOffDone": "🎭 Konsola: PUPPET OFF — sterowanie wyłączone ({{roomId}}).",
-    "helpText": "Komendy: RESET, PURGE, PURGE PLAYERS, PURGE ROOMS, CLEAR, REVEAL, SHOW (podgląd następnego hasła), PUPPET ON/OFF (sterowanie kolejką / odrzucanie pytań), NEXT (Telepatia / Just One — następna tura), SYNC (Telepatia / Just One — przelicz pokój), ADMIN KICK <name>, HOST / HOST ME / HOST <name>.",
+    "helpText": "Komendy: RESET, PURGE, PURGE PLAYERS, PURGE ROOMS, CLEAR, REVEAL, SHOW (podgląd następnego hasła), PUPPET ON/OFF (sterowanie kolejką / odrzucanie pytań), NEXT (Telepatia / Just One — następna tura), SYNC (Telepatia / Just One — przelicz pokój), CLS (wyczyść komunikat konsoli), ADMIN KICK <name>, HOST / HOST ME / HOST <name>.",
     "gameSyncNeedsRoom": "❌ SYNC działa wewnątrz pokoju gry.",
     "gameSyncWrongGame": "❌ SYNC tylko w grze Telepatia lub Just One.",
     "gameNextNeedsRoom": "❌ NEXT działa wewnątrz pokoju gry.",
@@ -669,6 +707,16 @@
         "Host odsłania prawdziwe liczby — porównajcie z układem zgadywacza i losujcie kolejne hasło."
       ]
     },
+    "dublet": {
+      "name": "🎯 Dublet",
+      "description": "Znajdź wspólny symbol — kto pierwszy, ten zabiera kartę ze środka.",
+      "rules": [
+        "Host tasuje talię. Każdy gracz dostaje jedną kartę, reszta tworzy odkryty stos na środku. Rozmiar talii: automatyczny (od liczby graczy) albo ręczny — host wybiera liczbę kart.",
+        "Szukaj wspólnej emotki między swoją kartą a kartą na wierzchu stosu. Krzyknij nazwę symbolu i kliknij ten sam znak na swojej karcie.",
+        "Trafienie zabiera kartę ze środka na twoją — odsłania nową kartę na stosie. Błąd odejmuje punkty (kara ustawiana przez hosta).",
+        "Gra kończy się, gdy wyczerpie się środkowy stos. Wygrywa gracz, który zebrał najwięcej kart."
+      ]
+    },
     "miners": {
       "name": "⛏️ Miners",
       "description": "Kopcie złoto w kopalni — uważajcie na zawalenia i zdradę."
@@ -850,7 +898,18 @@
       "green": "Zielony",
       "yellow": "Żółty",
       "purple": "Fioletowy"
-    }
+    },
+    "dubletCenterCard": "Stos — karta na wierzchu",
+    "dubletYourCard": "Twoja karta",
+    "dubletPileRemaining": "Karty na stosie: {{count}}",
+    "dubletPileEmpty": "Stos wyczerpany — koniec gry!",
+    "dubletCollected": "Zebrane: {{count}}",
+    "dubletScore": "Punkty: {{score}}",
+    "dubletScoreboard": "Wyniki",
+    "dubletMatchOk": "{{name}} trafił(a): {{symbol}}",
+    "dubletMatchBad": "{{name}} pomyłka: {{symbol}}",
+    "dubletGameOver": "Koniec gry!",
+    "dubletWinner": "Wygrywa: {{names}}"
   },
   "cms": {
     "title": "Panel CMS",
@@ -907,7 +966,7 @@
     "consoleTitle": "Konsola operatora",
     "consoleRoomSelected": "Kontekst pokoju: {{roomId}}",
     "consoleNoRoom": "Wybierz pokój poniżej, aby uruchamiać komendy pokojowe.",
-    "consolePlaceholder": "Np. RESET, CLEAR, REVEAL, SHOW, PUPPET ON, SYNC, NEXT, ADMIN KICK Ania",
+    "consolePlaceholder": "Np. RESET, CLEAR, REVEAL, SHOW, PUPPET ON, CLS, SYNC, NEXT, ADMIN KICK Ania",
     "runCommand": "Uruchom",
     "roomsTitle": "Pokoje i gracze",
     "roomsSectionHint": "Szczegóły pokoi, gracze i akcje operatorskie.",

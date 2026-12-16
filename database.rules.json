@@ -8,7 +8,7 @@
         ".read": true,
         ".write": true,
         "gameId": {
-          ".validate": "newData.isString() && newData.val().matches(/^(never-have-i-ever|truth-or-dare|impostor|mafia|dark-stories|who-would-rather|would-you-rather|kto-najpredzej|telepathy|just-one|sing-it|top-ten|jungle-speed)$/)"
+          ".validate": "newData.isString() && newData.val().matches(/^(never-have-i-ever|truth-or-dare|impostor|mafia|dark-stories|who-would-rather|would-you-rather|kto-najpredzej|telepathy|just-one|sing-it|top-ten|jungle-speed|dublet)$/)"
         },
         "joinMode": {
           ".validate": "newData.val() === null || (newData.isString() && newData.val().matches(/^(public|password|invite)$/))"
@@ -175,7 +175,7 @@
         ".write": true,
         ".validate": "newData.val() === null || newData.hasChildren(['gameId', 'onlineCount', 'updatedAt'])",
         "gameId": {
-          ".validate": "newData.isString() && newData.val().matches(/^(never-have-i-ever|truth-or-dare|impostor|mafia|dark-stories|who-would-rather|would-you-rather|kto-najpredzej|telepathy|just-one|sing-it|top-ten|jungle-speed)$/)"
+          ".validate": "newData.isString() && newData.val().matches(/^(never-have-i-ever|truth-or-dare|impostor|mafia|dark-stories|who-would-rather|would-you-rather|kto-najpredzej|telepathy|just-one|sing-it|top-ten|jungle-speed|dublet)$/)"
         },
         "joinMode": {
           ".validate": "newData.val() === null || (newData.isString() && newData.val().matches(/^(public|password|invite)$/))"

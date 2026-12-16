@@ -77,6 +77,9 @@ const GAME_ROOM_BY_ID = {
         resetRoundLabelKey: ROOM_UI_LABEL_KEYS.resetRoundTopTen,
         lobbyWaitLabelKey: 'gameLobby.waitForHostTopTen',
     },
+    dublet: {
+        lobbyWaitLabelKey: 'gameLobby.waitForHostDublet',
+    },
 };
 
 export function getGameRoomProfile(gameId) {

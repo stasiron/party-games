@@ -30,7 +30,7 @@ import GameRules from '../../components/GameRules';
 import GameRulesList from '../../components/GameRulesList';
 import GameCategoryLobby from '../../components/GameCategoryLobby';
 import TurnHeader from '../../components/TurnHeader';
-import AdminDeckControlPanel from '../../components/AdminDeckControlPanel';
+import { AdminDeckControlRegistration } from '../../context/AdminDeckControlContext';
 import { HostShareOptions } from '../../components/RoomInviteQR';
 import { isTurnForPhoneOwner, isCurrentPlayerGuest } from '../../lib/guestPlayers';
 import { buildRefreshTodShowLockUpdates } from '../../lib/adminDeckControls';
@@ -439,18 +439,6 @@ function TruthOrDare({
                         </div>
                     )}
 
-                    <AdminDeckControlPanel
-                        roomData={roomData}
-                        roomId={roomId}
-                        gameId="truth-or-dare"
-                        myPlayerId={myPlayerId}
-                        tablePlayers={tablePlayers}
-                        previewContent={todPreviewContent}
-                        contentByCategory={contentByCategory}
-                        safeMode={isSafeMode}
-                        busy={rtdbBusy}
-                    />
-
                     {isHost && (
                         <div className="host-controls">
                             {roomData.mode !== 'choice' && (
@@ -475,6 +463,18 @@ function TruthOrDare({
                 canManageRoom={canManageRoom}
                 onLeave={onLeave}
                 forceResetTable={forceResetTable}
+            />
+
+            <AdminDeckControlRegistration
+                roomData={roomData}
+                roomId={roomId}
+                gameId="truth-or-dare"
+                myPlayerId={myPlayerId}
+                tablePlayers={tablePlayers}
+                previewContent={todPreviewContent}
+                contentByCategory={contentByCategory}
+                safeMode={isSafeMode}
+                busy={rtdbBusy}
             />
         </div>
     );

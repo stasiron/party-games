@@ -6,6 +6,7 @@ function CollapsibleSection({
     children,
     defaultOpen = false,
     className = '',
+    plainBody = false,
 }) {
     const [isOpen, setIsOpen] = useState(defaultOpen);
 
@@ -26,7 +27,11 @@ function CollapsibleSection({
             >
                 {isOpen ? openLabel : closedLabel}
             </button>
-            {isOpen && <div className="collapsible-section__body">{children}</div>}
+            {isOpen ? (
+                <div className={plainBody ? 'collapsible-section__body collapsible-section__body--plain' : 'collapsible-section__body'}>
+                    {children}
+                </div>
+            ) : null}
         </div>
     );
 }

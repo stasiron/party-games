@@ -1,6 +1,10 @@
 import { memo, useMemo } from 'react';
 import JoinRequestPanel from '../components/JoinRequestPanel';
 import { RoomPlayersProvider } from '../context/RoomPlayersContext';
+import {
+    AdminDeckControlProvider,
+    AdminDeckControlOutlet,
+} from '../context/AdminDeckControlContext';
 import { useRoom } from '../context/RoomContext';
 import GameRouter from './GameRouter';
 import { getAdmissionOption, getJoinModeOptions } from '../lib/roomAccessLabels';
@@ -230,14 +234,18 @@ function RoomScreen({
                     )) : <span className="empty-room-text">{t('room.emptyRoom')}</span>}
                 </div>
             </div>
+
+            <AdminDeckControlOutlet />
         </>
     );
 
     if (isJoined) {
         return (
-            <RoomPlayersProvider playersList={playersList}>
-                {content}
-            </RoomPlayersProvider>
+            <AdminDeckControlProvider>
+                <RoomPlayersProvider playersList={playersList}>
+                    {content}
+                </RoomPlayersProvider>
+            </AdminDeckControlProvider>
         );
     }
 

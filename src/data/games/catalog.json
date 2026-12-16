@@ -55,6 +55,11 @@
     "description": "Pokaż hasło na swoją skalę 1–10 — potem ułóżcie się w kolejności."
   },
   {
+    "id": "dublet",
+    "name": "🎯 Dublet",
+    "description": "Znajdź wspólny symbol — kto pierwszy, ten zabiera kartę ze środka."
+  },
+  {
     "id": "secret-hitler",
     "name": "🎩 Secret Hitler",
     "description": "Polityczna gra dedukcyjna — faszyści vs liberałowie.",

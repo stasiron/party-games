@@ -168,6 +168,7 @@
     "waitForHostJustOne": "Waiting for the Host to pick categories and start the game…",
     "waitForHostSingIt": "Waiting for the Host to pick categories and start the game…",
     "waitForHostTopTen": "Waiting for the Host to pick categories and draw a word…",
+    "waitForHostDublet": "Waiting for the Host to set up the deck and start Dublet…",
     "categoriesShow": "▼ Categories ({{selected}}/{{total}})",
     "categoriesHide": "▲ Hide categories",
     "categoriesLead": "All categories are selected by default — uncheck any you don't want in this round."
@@ -221,6 +222,43 @@
     "jungleSpeed": {
       "startButton": "Deal cards and start Jungle Speed",
       "needPlayers": "You need at least 2 players at the table."
+    },
+    "dublet": {
+      "settingsShow": "▼ Deck settings (size, penalties, emojis)",
+      "settingsHide": "▲ Hide deck settings",
+      "deckSizeModeTitle": "Deck size",
+      "deckSizeMode": {
+        "auto": "Automatic",
+        "autoHint": "Picks a deck size based on players at the table.",
+        "manual": "Manual",
+        "manualHint": "You choose the deck size yourself."
+      },
+      "autoDeckHint": "For {{count}} players: {{cards}} cards · {{symbols}} symbols",
+      "deckCardCountTitle": "Cards in the deck",
+      "manualDeckHint": "Range {{min}}–{{max}} cards · {{symbols}} symbols per card",
+      "deckPreset": {
+        "small": "Small",
+        "medium": "Medium",
+        "full": "Full"
+      },
+      "deckPresetMeta": "{{cards}} cards · {{symbols}} symbols",
+      "penaltyTitle": "Wrong-match penalty (points)",
+      "penaltyHint": "A wrong symbol costs points — a correct match adds +1.",
+      "emojiCategoryTitle": "Emoji category",
+      "emojiCategory": {
+        "faces": "😀 Faces",
+        "food": "🍕 Food",
+        "objects": "⚽ Objects",
+        "animals": "🐶 Animals",
+        "nature": "🌳 Nature"
+      },
+      "playersHint": "Players at the table: {{count}}",
+      "startButton": "Shuffle the deck and start Dublet",
+      "starting": "Shuffling…",
+      "needPlayers": "You need at least 2 players at the table.",
+      "deckTooSmall": "Selected deck is too small for this player count — pick a larger one.",
+      "startError": "Could not start the game — check your database connection.",
+      "startErrorPermission": "Database rejected the write (Firebase rules). Deploy database.rules.json: firebase deploy --only database"
     },
     "singIt": {
       "settingsShow": "▼ Word display settings",
@@ -437,7 +475,7 @@
     "puppetNotStarted": "❌ PUPPET: the game has not started yet.",
     "puppetOnDone": "🎭 Console: PUPPET ON — controls enabled ({{roomId}}).",
     "puppetOffDone": "🎭 Console: PUPPET OFF — controls disabled ({{roomId}}).",
-    "helpText": "Commands: RESET, PURGE, PURGE PLAYERS, PURGE ROOMS, CLEAR, REVEAL, SHOW (peek next prompt), PUPPET ON/OFF (assign turn / reject next question), NEXT (Telepathy / Just One — next round), SYNC (Telepathy / Just One — recalc room), ADMIN KICK <name>, HOST / HOST ME / HOST <name>.",
+    "helpText": "Commands: RESET, PURGE, PURGE PLAYERS, PURGE ROOMS, CLEAR, REVEAL, SHOW (peek next prompt), PUPPET ON/OFF (assign turn / reject next question), NEXT (Telepathy / Just One — next round), SYNC (Telepathy / Just One — recalc room), CLS (clear console message), ADMIN KICK <name>, HOST / HOST ME / HOST <name>.",
     "gameSyncNeedsRoom": "❌ SYNC works inside a game room.",
     "gameSyncWrongGame": "❌ SYNC is only for Telepathy or Just One.",
     "gameNextNeedsRoom": "❌ NEXT works inside a game room.",
@@ -669,6 +707,16 @@
         "The Host reveals the real numbers — compare with the guesser's order and draw the next word."
       ]
     },
+    "dublet": {
+      "name": "🎯 Dublet",
+      "description": "Find the shared symbol — first to match takes the center card.",
+      "rules": [
+        "The Host shuffles the deck. Each player gets one card; the rest form a face-up pile in the center. Deck size: automatic (from player count) or manual — the Host picks the card count.",
+        "Find the emoji shared by your card and the top center card. Shout the symbol name and tap the same icon on your card.",
+        "A hit takes the center card onto yours and reveals the next pile card. A miss costs points (penalty set by the Host).",
+        "The game ends when the center pile is empty. Whoever collected the most cards wins."
+      ]
+    },
     "miners": {
       "name": "⛏️ Miners",
       "description": "Mine gold — watch for cave-ins and betrayal."
@@ -850,7 +898,18 @@
       "green": "Green",
       "yellow": "Yellow",
       "purple": "Purple"
-    }
+    },
+    "dubletCenterCard": "Pile — top card",
+    "dubletYourCard": "Your card",
+    "dubletPileRemaining": "Cards in pile: {{count}}",
+    "dubletPileEmpty": "Pile empty — game over!",
+    "dubletCollected": "Collected: {{count}}",
+    "dubletScore": "Points: {{score}}",
+    "dubletScoreboard": "Scores",
+    "dubletMatchOk": "{{name}} matched: {{symbol}}",
+    "dubletMatchBad": "{{name}} missed: {{symbol}}",
+    "dubletGameOver": "Game over!",
+    "dubletWinner": "Winner: {{names}}"
   },
   "cms": {
     "title": "CMS Panel",
@@ -907,7 +966,7 @@
     "consoleTitle": "Operator console",
     "consoleRoomSelected": "Room context: {{roomId}}",
     "consoleNoRoom": "Select a room below to run room-scoped commands.",
-    "consolePlaceholder": "For example: RESET, CLEAR, REVEAL, SHOW, PUPPET ON, SYNC, NEXT, ADMIN KICK Anna",
+    "consolePlaceholder": "For example: RESET, CLEAR, REVEAL, SHOW, PUPPET ON, CLS, SYNC, NEXT, ADMIN KICK Anna",
     "runCommand": "Run",
     "roomsTitle": "Rooms and players",
     "roomsSectionHint": "Room details, players, and operator actions.",

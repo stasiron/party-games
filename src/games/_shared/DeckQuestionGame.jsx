@@ -11,7 +11,7 @@ import ConfirmButton from '../../components/ConfirmButton';
 import GameRules from '../../components/GameRules';
 import GameRulesList from '../../components/GameRulesList';
 import GameCategoryLobby from '../../components/GameCategoryLobby';
-import AdminDeckControlPanel from '../../components/AdminDeckControlPanel';
+import { AdminDeckControlRegistration } from '../../context/AdminDeckControlContext';
 import { HostShareOptions } from '../../components/RoomInviteQR';
 import GameRoomExitBar from '../../components/GameRoomExitBar';
 import GameHostResetButton from '../../components/GameHostResetButton';
@@ -180,16 +180,6 @@ export default function DeckQuestionGame({
                         )}
                     </div>
 
-                    <AdminDeckControlPanel
-                        roomData={roomData}
-                        roomId={roomId}
-                        gameId={gameId}
-                        myPlayerId={myPlayerId}
-                        tablePlayers={tablePlayers}
-                        previewContent={previewContent}
-                        deckSkipOptions={deckSkipOptions}
-                    />
-
                     {renderInGamePanels?.({
                         roomData,
                         currentQuestion,
@@ -233,6 +223,16 @@ export default function DeckQuestionGame({
                 canManageRoom={canManageRoom}
                 onLeave={onLeave}
                 forceResetTable={forceResetTable}
+            />
+
+            <AdminDeckControlRegistration
+                roomData={roomData}
+                roomId={roomId}
+                gameId={gameId}
+                myPlayerId={myPlayerId}
+                tablePlayers={tablePlayers}
+                previewContent={previewContent}
+                deckSkipOptions={deckSkipOptions}
             />
         </div>
     );
