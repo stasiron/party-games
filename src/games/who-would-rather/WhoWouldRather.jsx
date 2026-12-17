@@ -9,7 +9,6 @@ import { resolveNextDeckItemFromState } from '../../lib/deckStateUtils';
 import { useLocale } from '../../locales/LocaleContext';
 import { useShuffledQuestionDeck } from '../../lib/useShuffledQuestionDeck';
 import { pickRandomPlayerName, resolveNextTurnPlayerName } from '../../lib/playerNames';
-import ConfirmButton from '../../components/ConfirmButton';
 import GameRules from '../../components/GameRules';
 import GameRulesList from '../../components/GameRulesList';
 import GameCategoryLobby from '../../components/GameCategoryLobby';
@@ -34,7 +33,6 @@ function WhoWouldRather({
     vibrationEnabled,
     roomId,
     shareOptions,
-    hasAdminPowers = false,
 }) {
     const { gameContent, t } = useLocale();
     const section = gameContent.whoWouldRather;

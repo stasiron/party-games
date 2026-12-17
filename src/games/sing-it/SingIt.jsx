@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { buildDeckFromContentMap, getSingItCategories } from '../../lib/gameContentUtils';
 import { useLocale } from '../../locales/LocaleContext';
 import { useShuffledQuestionDeck } from '../../lib/useShuffledQuestionDeck';
 import { useCategorySelection } from '../../lib/useCategorySelection';
-import ConfirmButton from '../../components/ConfirmButton';
 import GameRules from '../../components/GameRules';
 import GameRulesList from '../../components/GameRulesList';
 import CategorySelectionGrid from '../../components/CategorySelectionGrid';
@@ -163,28 +162,29 @@ function SingIt({
     }, [activePlayers, myPlayerId]);
 
     const [displayMode, setDisplayMode] = useState(DISPLAY_MODE_SELECTED);
-    const [displayPlayerIds, setDisplayPlayerIds] = useState(() =>
+    const [rawDisplayPlayerIds, setRawDisplayPlayerIds] = useState(() =>
         defaultDisplayPlayerId ? [defaultDisplayPlayerId] : []
     );
 
-    useEffect(() => {
-        if (displayMode !== DISPLAY_MODE_SELECTED) return;
-        setDisplayPlayerIds((prev) => {
-            const valid = prev.filter((id) => activePlayers.some((p) => p.id === id));
-            if (valid.length > 0) return valid;
-            return defaultDisplayPlayerId ? [defaultDisplayPlayerId] : [];
-        });
-    }, [activePlayers, defaultDisplayPlayerId, displayMode]);
+    const displayPlayerIds = useMemo(() => {
+        const valid = rawDisplayPlayerIds.filter((id) => activePlayers.some((p) => p.id === id));
+        if (valid.length > 0) return valid;
+        return defaultDisplayPlayerId ? [defaultDisplayPlayerId] : [];
+    }, [rawDisplayPlayerIds, activePlayers, defaultDisplayPlayerId]);
 
     const toggleDisplayPlayer = useCallback((playerId) => {
-        setDisplayPlayerIds((prev) => {
-            if (prev.includes(playerId)) {
-                const next = prev.filter((id) => id !== playerId);
-                return next.length > 0 ? next : prev;
+        setRawDisplayPlayerIds((prev) => {
+            const valid = prev.filter((id) => activePlayers.some((p) => p.id === id));
+            const base = valid.length > 0
+                ? valid
+                : (defaultDisplayPlayerId ? [defaultDisplayPlayerId] : []);
+            if (base.includes(playerId)) {
+                const next = base.filter((id) => id !== playerId);
+                return next.length > 0 ? next : base;
             }
-            return [...prev, playerId];
+            return [...base, playerId];
         });
-    }, []);
+    }, [activePlayers, defaultDisplayPlayerId]);
 
     const buildDeckFromCategoryIds = useCallback(
         (categoryIds) => buildDeckFromContentMap(categoryIds, section?.words),

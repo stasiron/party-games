@@ -273,10 +273,6 @@ function peekFirstPickFromEntries(entries, safeMode, playerStats, currentPlayerN
     return sorted[0];
 }
 
-function peekFirstCardFromEntries(entries, safeMode, playerStats, currentPlayerName) {
-    return peekFirstPickFromEntries(entries, safeMode, playerStats, currentPlayerName)?.card ?? null;
-}
-
 /**
  * Indeksy/pozycje kart z podglądu SHOW — do odrzucenia przez PUPPET.
  */

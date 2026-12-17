@@ -44,7 +44,7 @@ Poza zakresem: dzielenie dużych plików (App.jsx 1229 linii, CmsApp, JustOne, T
   *Depends on:* none
   *Verify:* `npx eslint src/games/impostor src/games/just-one src/games/mafia src/games/telepathy src/games/top-ten --max-warnings 0 && npm run build`
 
-- [ ] **Step 5:** Gry (B): 4× `set-state-in-effect` w `Dublet.jsx`, 1× w `SingIt.jsx`, nieużywane zmienne w TruthOrDare/engine/WhoWouldRather/DeckQuestionGame. — `src/games/dublet/Dublet.jsx`, `src/games/sing-it/SingIt.jsx`, `src/games/truth-or-dare/TruthOrDare.jsx`, `src/games/truth-or-dare/engine.js`, `src/games/who-would-rather/WhoWouldRather.jsx`, `src/games/_shared/DeckQuestionGame.jsx`
+- [x] **Step 5:** Gry (B): 4× `set-state-in-effect` w `Dublet.jsx`, 1× w `SingIt.jsx`, nieużywane zmienne w TruthOrDare/engine/WhoWouldRather/DeckQuestionGame. — `src/games/dublet/Dublet.jsx`, `src/games/sing-it/SingIt.jsx`, `src/games/truth-or-dare/TruthOrDare.jsx`, `src/games/truth-or-dare/engine.js`, `src/games/who-would-rather/WhoWouldRather.jsx`, `src/games/_shared/DeckQuestionGame.jsx`
   *Agent:* gemini
   *Depends on:* none
   *Verify:* `npx eslint src/games/dublet src/games/sing-it src/games/truth-or-dare src/games/who-would-rather src/games/_shared --max-warnings 0 && npm run build`

@@ -191,7 +191,7 @@ function DubletSettingsPanel({
     );
 }
 
-function DubletScoreboard({ players, playersState, playerNameById, t }) {
+function DubletScoreboard({ players, playersState, t }) {
     const rows = useMemo(() => {
         return players
             .map((p) => ({
@@ -233,22 +233,37 @@ function Dublet({
     const { syncOpts, rtdbBusy } = useRtdbSync();
     const roomSettings = useRoomSettings(roomId, DEFAULT_SETTINGS);
     const roomData = useRoomGameState(roomId, DEFAULT_STATE, { mergeDefaults: true });
-    const [draftSettings, setDraftSettings] = useState(DEFAULT_SETTINGS);
+    const [draftOverride, setDraftOverride] = useState(null);
     const [optimisticState, setOptimisticState] = useState(null);
-    const [showWinner, setShowWinner] = useState(false);
-    const [localFlash, setLocalFlash] = useState(null);
+    const [prevRoomStarted, setPrevRoomStarted] = useState(roomData.isGameStarted);
+    const [winnerShownForAt, setWinnerShownForAt] = useState(null);
+    const [expiredFlashAt, setExpiredFlashAt] = useState(null);
     const [startErrorKey, setStartErrorKey] = useState('');
     const [isStarting, setIsStarting] = useState(false);
 
-    useEffect(() => {
-        setDraftSettings({ ...DEFAULT_SETTINGS, ...roomSettings });
-    }, [roomSettings]);
-
-    useEffect(() => {
-        if (optimisticState && roomData.isGameStarted) {
+    if (roomData.isGameStarted !== prevRoomStarted) {
+        setPrevRoomStarted(roomData.isGameStarted);
+        if (roomData.isGameStarted && optimisticState) {
             setOptimisticState(null);
         }
-    }, [roomData.isGameStarted, optimisticState]);
+    }
+
+    const draftSettings = useMemo(
+        () => (draftOverride?.base === roomSettings
+            ? draftOverride.value
+            : { ...DEFAULT_SETTINGS, ...roomSettings }),
+        [draftOverride, roomSettings]
+    );
+
+    const setDraftSettings = useCallback((updater) => {
+        setDraftOverride((prev) => {
+            const current = prev?.base === roomSettings
+                ? prev.value
+                : { ...DEFAULT_SETTINGS, ...roomSettings };
+            const next = typeof updater === 'function' ? updater(current) : updater;
+            return { base: roomSettings, value: next };
+        });
+    }, [roomSettings]);
 
     const effectiveData = optimisticState ?? roomData;
     const gameStarted = effectiveData.isGameStarted === true;
@@ -282,22 +297,30 @@ function Dublet({
 
     useEffect(() => {
         if (!finished || !effectiveData.finishedAt) {
-            setShowWinner(false);
             return undefined;
         }
-        const elapsed = Date.now() - effectiveData.finishedAt;
+        const finishedAt = effectiveData.finishedAt;
+        const elapsed = Date.now() - finishedAt;
         const remaining = Math.max(0, WINNER_DELAY_MS - elapsed);
-        const timeoutId = setTimeout(() => setShowWinner(true), remaining);
+        const timeoutId = setTimeout(() => setWinnerShownForAt(finishedAt), remaining);
         return () => clearTimeout(timeoutId);
     }, [finished, effectiveData.finishedAt]);
 
+    const showWinner = Boolean(
+        finished && effectiveData.finishedAt && winnerShownForAt === effectiveData.finishedAt
+    );
+
+    const lastMatch = effectiveData.lastMatch;
+    const activeFlashAt = lastMatch?.at && lastMatch.playerId === myPlayerId ? lastMatch.at : null;
+    const localFlash = activeFlashAt && expiredFlashAt !== activeFlashAt
+        ? (lastMatch.ok ? 'ok' : 'bad')
+        : null;
+
     useEffect(() => {
-        const last = effectiveData.lastMatch;
-        if (!last?.at || last.playerId !== myPlayerId) return undefined;
-        setLocalFlash(last.ok ? 'ok' : 'bad');
-        const timeoutId = setTimeout(() => setLocalFlash(null), 900);
+        if (!activeFlashAt) return undefined;
+        const timeoutId = setTimeout(() => setExpiredFlashAt(activeFlashAt), 900);
         return () => clearTimeout(timeoutId);
-    }, [effectiveData.lastMatch, myPlayerId]);
+    }, [activeFlashAt]);
 
     const startGame = useCallback(async () => {
         if (isStarting) return;
@@ -457,7 +480,6 @@ function Dublet({
                         <DubletScoreboard
                             players={activePlayers}
                             playersState={effectiveData.playersState}
-                            playerNameById={playerNameById}
                             t={t}
                         />
                     </div>
