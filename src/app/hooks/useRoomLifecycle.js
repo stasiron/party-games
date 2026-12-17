@@ -8,15 +8,12 @@ import {
     roomPublicPath,
 } from '../../lib/roomIndex';
 import {
-    normalizeJoinMode,
-    normalizeAdmission,
     cycleAdmission,
     needsPasswordFromList,
     needsApprovalToJoin,
     isRoomClosedForNewPlayers,
     canJoinFromList,
     defaultShowCodeInList,
-    showRoomCodeInList,
 } from '../../lib/roomAccess';
 import {
     hashRoomPassword,
@@ -26,7 +23,7 @@ import {
     MAX_ROOM_PASSWORD_LENGTH,
 } from '../../lib/roomPassword';
 import { isGameCreationEnabled, isGameJoinEnabled } from '../../lib/cmsConfig.js';
-import { getComingSoonMessage, isGameComingSoon } from '../../lib/gameCatalog.js';
+import { getComingSoonMessage } from '../../lib/gameCatalog.js';
 import { resolveGameId, isPlayableGameId } from '../../data/gameIds.js';
 import { prefetchGameChunk } from '../../lib/prefetchGameChunk';
 import { getJoinGraceMs } from '../../lib/lowPower';
@@ -68,7 +65,8 @@ export function useRoomLifecycle(deps) {
         effectiveIsHost,
         hasAdminPowers,
         roomInviteUrl,
-        isLeavingVoluntarily,
+        // Ref z App (useRef) — alias z sufiksem Ref, żeby kompilator React wiedział, że .current wolno mutować.
+        isLeavingVoluntarily: isLeavingVoluntarilyRef,
         isJoiningRef,
         isJoinedRef,
         myPlayerIdRef,
@@ -114,7 +112,7 @@ export function useRoomLifecycle(deps) {
 
     const leaveToLobby = useCallback((options = {}) => {
         const { message = '', keepEntryRole = true } = options;
-        isLeavingVoluntarily.current = true;
+        isLeavingVoluntarilyRef.current = true;
         joinGraceUntilRef.current = 0;
         missingPlayerSinceRef.current = 0;
         isJoiningRef.current = false;
@@ -158,9 +156,43 @@ export function useRoomLifecycle(deps) {
             }
         }
         window.setTimeout(() => {
-            isLeavingVoluntarily.current = false;
+            isLeavingVoluntarilyRef.current = false;
         }, 600);
-    }, [accountNickname]);
+    }, [
+        accountNickname,
+        isLeavingVoluntarilyRef,
+        joinGraceUntilRef,
+        missingPlayerSinceRef,
+        isJoiningRef,
+        cachedRoomRef,
+        pendingJoinCountRef,
+        showCodeInListRef,
+        lastPlayersListFingerprintRef,
+        lastPublicSyncFingerprintRef,
+        setSelectedGame,
+        setSelectedGameType,
+        setIsJoined,
+        setIsHost,
+        setMyPlayerId,
+        setPlayersList,
+        setNameError,
+        setJoinStatus,
+        setLastJoinResult,
+        setGuestRoomPassword,
+        setGuestPasswordError,
+        setGuestPasswordGranted,
+        setGuestJoinViaInvite,
+        setCurrentRoomJoinMode,
+        setRoomAdmission,
+        setRoomShowCodeInList,
+        setJoinRequestList,
+        setWaitingForApproval,
+        setMyJoinRequestId,
+        setIsRoomLocked,
+        setPlayerName,
+        setLobbyMessage,
+        setEntryRole,
+    ]);
 
     const updatePresenceIndex = useCallback(async (uid, roomId, playerId) => {
         if (!uid) return;
@@ -202,7 +234,19 @@ export function useRoomLifecycle(deps) {
         const elapsed = Math.round(performance.now() - joinStartedAt);
         setLastJoinResult(`Ostatnie wejście: ${elapsed} ms`);
         setJoinStatus('');
-    }, [selectedGame, updatePresenceIndex]);
+    }, [
+        selectedGame,
+        updatePresenceIndex,
+        isJoinedRef,
+        joinGraceUntilRef,
+        setIsJoined,
+        setWaitingForApproval,
+        setMyJoinRequestId,
+        setLastKnownRoomId,
+        setNameError,
+        setLastJoinResult,
+        setJoinStatus,
+    ]);
 
     const approveJoinRequest = useCallback(async (requestId) => {
         if (!selectedGame || !myPlayerId) return;
@@ -234,7 +278,7 @@ export function useRoomLifecycle(deps) {
             });
             setLobbyMessage(t('errors.approvedPlayer', { name: req.name || t('common.player') }));
         });
-    }, [selectedGame, myPlayerId, runWithBusy]);
+    }, [selectedGame, myPlayerId, runWithBusy, setLobbyMessage, t]);
 
     const rejectJoinRequest = useCallback(async (requestId) => {
         if (!selectedGame) return;
@@ -251,7 +295,7 @@ export function useRoomLifecycle(deps) {
         await set(ref(db, `rooms/${selectedGame}/admission`), next);
         setRoomAdmission(next);
         setIsRoomLocked(next === 'closed');
-    }, [selectedGame, effectiveIsHost, roomAdmission]);
+    }, [selectedGame, effectiveIsHost, roomAdmission, setRoomAdmission, setIsRoomLocked]);
 
     const toggleShowCodeInList = useCallback(async () => {
         if (!selectedGame || !(effectiveIsHost || isHost)) return;
@@ -262,7 +306,7 @@ export function useRoomLifecycle(deps) {
             [`rooms/${selectedGame}/showCodeInList`]: next,
             [`${roomPublicPath(selectedGame)}/showCodeInList`]: next,
         });
-    }, [selectedGame, effectiveIsHost, isHost, roomShowCodeInList]);
+    }, [selectedGame, effectiveIsHost, isHost, roomShowCodeInList, showCodeInListRef, setRoomShowCodeInList]);
 
     const hostShareOptions = useMemo(() => {
         if (!selectedGame || (!isHost && !effectiveIsHost)) return null;
@@ -315,12 +359,23 @@ export function useRoomLifecycle(deps) {
             await completeGuestJoin(playerId, playerRef, authUser?.uid || null, performance.now());
         });
         return () => unsubscribe();
+        // `t` celowo pominięte: zmiana języka nie może ponownie subskrybować listenera RTDB prośby o dołączenie.
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- t pominięte, by nie odnawiać subskrypcji onValue
     }, [
         waitingForApproval,
         myJoinRequestId,
         selectedGame,
         authUser,
         completeGuestJoin,
+        myPlayerIdRef,
+        joinGraceUntilRef,
+        missingPlayerSinceRef,
+        setWaitingForApproval,
+        setMyJoinRequestId,
+        setNameError,
+        setJoinStatus,
+        setMyPlayerId,
+        setIsHost,
     ]);
 
     const handleJoin = async () => {
@@ -329,7 +384,7 @@ export function useRoomLifecycle(deps) {
             return;
         }
         const joinStartedAt = performance.now();
-        isLeavingVoluntarily.current = false;
+        isLeavingVoluntarilyRef.current = false;
         setLobbyMessage('');
         setJoinStatus('');
         const currentAuthUid = authUser?.uid || null;
@@ -618,7 +673,28 @@ export function useRoomLifecycle(deps) {
             admission: meta.admission,
             gameId: meta.gameId,
         };
-    }, [t]);
+    }, [
+        t,
+        cachedRoomRef,
+        showCodeInListRef,
+        setLobbyMessage,
+        setEntryRole,
+        setSelectedGame,
+        setSelectedGameType,
+        setIsHost,
+        setIsJoined,
+        setMyPlayerId,
+        setShowAdminPanel,
+        setCurrentRoomJoinMode,
+        setRoomAdmission,
+        setRoomShowCodeInList,
+        setGuestRoomPassword,
+        setGuestPasswordError,
+        setGuestJoinViaInvite,
+        setGuestPasswordGranted,
+        setWaitingForApproval,
+        setMyJoinRequestId,
+    ]);
 
     const handleGuestRoomPassword = useCallback(async () => {
         if (!selectedGame) return;
@@ -645,7 +721,7 @@ export function useRoomLifecycle(deps) {
         } catch {
             setGuestPasswordError('Nie udało się sprawdzić hasła. Spróbuj ponownie.');
         }
-    }, [selectedGame, guestRoomPassword, t]);
+    }, [selectedGame, guestRoomPassword, t, setGuestPasswordError, setGuestPasswordGranted]);
 
     const handleJoinLastKnownGame = useCallback(async () => {
         const roomId = lastKnownRoomId.trim();
@@ -660,7 +736,7 @@ export function useRoomLifecycle(deps) {
         } catch {
             setAuthStatus('Nie udało się dołączyć do ostatniej gry.');
         }
-    }, [lastKnownRoomId, openRoomAsGuest]);
+    }, [lastKnownRoomId, openRoomAsGuest, setAuthStatus, setShowAccountCenter]);
 
     const createHostRoom = useCallback(async (rawGameId, options = {}) => {
         const { joinMode = 'public', password = '' } = options;
@@ -761,7 +837,26 @@ export function useRoomLifecycle(deps) {
                 }
             }
         });
-    }, [cmsConfig, gameContent.games, runWithBusy, isRateLimited, t]);
+    }, [
+        cmsConfig,
+        gameContent.games,
+        runWithBusy,
+        isRateLimited,
+        t,
+        cachedRoomRef,
+        showCodeInListRef,
+        setLobbyMessage,
+        setCurrentRoomJoinMode,
+        setRoomAdmission,
+        setRoomShowCodeInList,
+        setGuestPasswordGranted,
+        setGuestJoinViaInvite,
+        setHostRoomPassword,
+        setEntryRole,
+        setSelectedGame,
+        setSelectedGameType,
+        setIsHost,
+    ]);
 
     const kickPlayer = useCallback(async (playerId) => {
         if (!selectedGame || !myPlayerId) return;
@@ -819,7 +914,7 @@ export function useRoomLifecycle(deps) {
                 alert(t('notifications.kickErrorConnection'));
             }
         });
-    }, [selectedGame, selectedGameType, myPlayerId, runWithBusy, clearPresenceIndex, isRateLimited, t]);
+    }, [selectedGame, selectedGameType, myPlayerId, runWithBusy, clearPresenceIndex, isRateLimited, setLobbyMessage, t]);
 
     const adminKick = useCallback(async (gameId, playerKey) => {
         if (isAdminRateLimited(`admin-kick:${gameId}`, RATE_LIMITS_MS.adminMutation)) {
@@ -856,7 +951,7 @@ export function useRoomLifecycle(deps) {
             console.error(e);
             alert(t('admin.kickError'));
         }
-    }, [clearPresenceIndex, isAdminRateLimited, t]);
+    }, [clearPresenceIndex, isAdminRateLimited, setLobbyMessage, t]);
 
     const adminDeleteRoom = useCallback(async (roomId) => {
         await runWithBusy(async () => {
@@ -868,7 +963,7 @@ export function useRoomLifecycle(deps) {
                 alert(t('admin.roomDeleteError'));
             }
         });
-    }, [runWithBusy, t]);
+    }, [runWithBusy, setLobbyMessage, t]);
 
     const canCloseRoom = useCallback(() => resolveCanCloseRoom({
         gameId: selectedGameType,
@@ -890,7 +985,7 @@ export function useRoomLifecycle(deps) {
     }, [authUser, clearPresenceIndex, leaveToLobby]);
 
     const executeCloseRoom = useCallback(async (closingRoomId, closingPlayerId) => {
-        isLeavingVoluntarily.current = true;
+        isLeavingVoluntarilyRef.current = true;
         await runWithBusy(async () => {
             try {
                 const playersSnap = await get(ref(db, `rooms/${closingRoomId}/players`));
@@ -907,14 +1002,14 @@ export function useRoomLifecycle(deps) {
                 finalizeLocalExit();
             }
         });
-    }, [runWithBusy, finalizeLocalExit, t]);
+    }, [runWithBusy, finalizeLocalExit, isLeavingVoluntarilyRef, setLobbyMessage, t]);
 
     /** Pre-join: wstecz / anuluj prośbę. Po joinie: gość wychodzi; host/manager zamyka pokój (bez duchów). */
     const handleBackToMenu = useCallback(() => {
         const roomId = selectedGame;
         const playerId = myPlayerId;
         const wasHostBeforeJoin = isHost && !isJoined && roomId;
-        isLeavingVoluntarily.current = true;
+        isLeavingVoluntarilyRef.current = true;
 
         if (playerId && roomId && isJoined) {
             if (canCloseRoom()) {
@@ -936,6 +1031,7 @@ export function useRoomLifecycle(deps) {
 
         finalizeLocalExit();
     }, [
+        isLeavingVoluntarilyRef,
         myPlayerId,
         myJoinRequestId,
         selectedGame,

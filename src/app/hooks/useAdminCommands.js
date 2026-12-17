@@ -75,22 +75,21 @@ export function useAdminCommands({
     setAdminBypassEnabled,
     setShowAdminPanel,
 }) {
-    const lobbySetters = {
-        setSelectedGame,
-        setSelectedGameType,
-        setEntryRole,
-        setManualRoomCode,
-        setActiveRooms,
-        setPlayersList,
-        setIsJoined,
-        setIsHost,
-        setMyPlayerId,
-        setNameError,
-        setJoinStatus,
-        setLastJoinResult,
-    };
-
     const handleAdminCommand = useCallback(async () => {
+        const lobbySetters = {
+            setSelectedGame,
+            setSelectedGameType,
+            setEntryRole,
+            setManualRoomCode,
+            setActiveRooms,
+            setPlayersList,
+            setIsJoined,
+            setIsHost,
+            setMyPlayerId,
+            setNameError,
+            setJoinStatus,
+            setLastJoinResult,
+        };
         const rawCmd = adminCommand.trim();
         const cleanedCmd = rawCmd.toUpperCase();
 
@@ -565,7 +564,7 @@ export function useAdminCommands({
             alert(t('admin.commandError'));
         }
         });
-    }, [adminCommand, selectedGame, selectedGameType, myPlayerId, playersList, isAdminMode, adminBypassEnabled, cmsConfig, runWithBusy, isAdminRateLimited, finishAdminCommand, t, adminBypassRef, setAdminCommand, setLobbyMessage, setIsAdminMode, setAdminBypassEnabled, setShowAdminPanel, lobbySetters]);
+    }, [adminCommand, selectedGame, selectedGameType, myPlayerId, playersList, isAdminMode, adminBypassEnabled, cmsConfig, runWithBusy, isAdminRateLimited, finishAdminCommand, t, adminBypassRef, setAdminCommand, setLobbyMessage, setIsAdminMode, setAdminBypassEnabled, setShowAdminPanel, setSelectedGame, setSelectedGameType, setEntryRole, setManualRoomCode, setActiveRooms, setPlayersList, setIsJoined, setIsHost, setMyPlayerId, setNameError, setJoinStatus, setLastJoinResult]);
 
     return { handleAdminCommand };
 }

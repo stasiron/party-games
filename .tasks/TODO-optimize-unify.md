@@ -34,7 +34,7 @@ Poza zakresem: dzielenie dużych plików (App.jsx 1229 linii, CmsApp, JustOne, T
   *Depends on:* none
   *Verify:* `npx eslint vite.config.js src/main.jsx src/context src/locales/LocaleContext.jsx 2>&1 | grep -E "no-undef|only-export-components" ; test $? -eq 1`
 
-- [ ] **Step 3:** Powłoka aplikacji i lifecycle pokoju: naprawić 5× `react-hooks/immutability` w `useRoomLifecycle.js` (mutacja wartości z hooka/propsów — potencjalne realne bugi, opisać każdy w commicie), `react-hooks/purity` w `App.jsx:448`, 47× nieużywane zmienne w `App.jsx`, 17× `exhaustive-deps` w hookach. Szczególna ostrożność: subskrypcje RTDB, heartbeat, kick/leave, reconnect. — `src/app/App.jsx`, `src/app/RoomScreen.jsx`, `src/app/hooks/useRoomLifecycle.js`, `src/app/hooks/useAccountHandlers.js`, `src/app/hooks/useAdminCommands.js`, `src/app/hooks/useRoomContextValue.js`
+- [x] **Step 3:** Powłoka aplikacji i lifecycle pokoju: naprawić 5× `react-hooks/immutability` w `useRoomLifecycle.js` (mutacja wartości z hooka/propsów — potencjalne realne bugi, opisać każdy w commicie), `react-hooks/purity` w `App.jsx:448`, 47× nieużywane zmienne w `App.jsx`, 17× `exhaustive-deps` w hookach. Szczególna ostrożność: subskrypcje RTDB, heartbeat, kick/leave, reconnect. — `src/app/App.jsx`, `src/app/RoomScreen.jsx`, `src/app/hooks/useRoomLifecycle.js`, `src/app/hooks/useAccountHandlers.js`, `src/app/hooks/useAdminCommands.js`, `src/app/hooks/useRoomContextValue.js`
   *Agent:* claude-opus-high
   *Depends on:* none
   *Verify:* `npx eslint src/app --max-warnings 0 && npm run build`

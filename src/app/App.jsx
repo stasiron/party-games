@@ -1,15 +1,11 @@
 import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react';
-import { ref, push, remove, onValue, onDisconnect } from 'firebase/database';
-import { GoogleAuthProvider, linkWithPopup, onAuthStateChanged, signOut } from 'firebase/auth';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { set, get, update } from '../lib/rtdb';
+import { ref } from 'firebase/database';
+import { update } from '../lib/rtdb';
 import { db, firebaseConnection, getPartyOrigin, PI_AP_GATEWAY } from '../lib/firebase';
-import { auth as firebaseAuth, firestore } from '../lib/firebase/client';
 import { getTablePlayers } from '../lib/guestPlayers';
-import { buildCatalogIndex, getComingSoonMessage, isGameComingSoon } from '../lib/gameCatalog.js';
+import { buildCatalogIndex } from '../lib/gameCatalog.js';
 import { getLocalizedGameMeta, localizeCatalogGames } from '../lib/gameMeta.js';
 import { useLocale } from '../locales/LocaleContext.jsx';
-import { resolveGameId, isPlayableGameId } from '../data/gameIds.js';
 const BugReportPanel = lazy(() => import('../components/BugReportPanel'));
 const AccountCenterPanel = lazy(() => import('./components/AccountCenterPanel'));
 const SettingsPanel = lazy(() => import('./components/SettingsPanel'));
@@ -32,30 +28,9 @@ import {
     findRoomHostName,
 } from '../lib/playerPresence';
 import {
-    hashRoomPassword,
-    verifyRoomPassword,
-    isValidRoomPassword,
-    MIN_ROOM_PASSWORD_LENGTH,
-    MAX_ROOM_PASSWORD_LENGTH,
-} from '../lib/roomPassword';
-import {
     buildRoomPublicEntry,
-    roomDeleteUpdates,
     roomPublicPath,
-    roomsPurgeAllUpdates,
-    ROOMS_PUBLIC_ROOT,
 } from '../lib/roomIndex';
-import {
-    normalizeJoinMode,
-    normalizeAdmission,
-    cycleAdmission,
-    needsPasswordFromList,
-    needsApprovalToJoin,
-    isRoomClosedForNewPlayers,
-    canJoinFromList,
-    defaultShowCodeInList,
-    showRoomCodeInList,
-} from '../lib/roomAccess';
 import { fingerprintRoomPublicEntry } from '../lib/roomPublicSync';
 import { loadLobbyFilters } from '../lib/lobbyFilters';
 import { applyThemeSurface } from '../lib/themeSurface';
@@ -72,14 +47,8 @@ import LanguagePicker from './components/LanguagePicker';
 import EntryRolePicker from './components/EntryRolePicker';
 import HostLobby from './components/HostLobby';
 import GuestLobby from './components/GuestLobby';
-import {
-    ROOMS_PUBLIC_SYNC_COOLDOWN_MS,
-    PRESENCE_INDEX_ROOT,
-    RATE_LIMITS_MS,
-    NICKNAME_KEY,
-    LAST_ROOM_KEY,
-} from './constants';
-import { loadLocalNickname, loadLastRoomId, generateRoomCode } from './utils/localPrefs';
+import { ROOMS_PUBLIC_SYNC_COOLDOWN_MS } from './constants';
+import { loadLocalNickname, loadLastRoomId } from './utils/localPrefs';
 import { useAppAuth } from './hooks/useAppAuth';
 import { useGuestRoomsList } from './hooks/useGuestRoomsList';
 import { useRoomCleanupScheduler } from './hooks/useRoomCleanupScheduler';
@@ -91,10 +60,7 @@ import { useRoomContextValue } from './hooks/useRoomContextValue';
 import { fetchRoomMeta } from '../lib/room/roomMetaFetch';
 import versionData from '../../version.json';
 import '../styles/app.css';
-import { recordRoomCreated, recordNewPlayerJoin } from '../lib/appMetrics.js';
 import {
-    isGameCreationEnabled,
-    isGameJoinEnabled,
     normalizeCmsConfig,
     sortLobbyGames,
 } from '../lib/cmsConfig.js';
@@ -442,11 +408,11 @@ function App() {
     }, [isJoined, myPlayerId, playersList, isHost]);
 
     const bugReportPlayerStats = useMemo(() => {
-        const now = Date.now();
         let active = 0;
         let online = 0;
         for (const player of playersList) {
-            if (isPlayerActive(player, now)) active += 1;
+            // Bez Date.now() w renderze — isPlayerActive bierze bieżący czas domyślnie.
+            if (isPlayerActive(player)) active += 1;
             if (player?.isKicked !== true && player?.isOnline !== false) online += 1;
         }
         return {
@@ -637,6 +603,7 @@ function App() {
         return () => {
             active = false;
         };
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- t pominięte: zmiana języka nie może ponawiać fetchRoomMeta
     }, [selectedGame, selectedGameType]);
 
     // =========================================================================
@@ -644,9 +611,7 @@ function App() {
     // =========================================================================
     const {
         leaveToLobby,
-        updatePresenceIndex,
         clearPresenceIndex,
-        completeGuestJoin,
         approveJoinRequest,
         rejectJoinRequest,
         approveAllJoinRequests,
@@ -868,7 +833,6 @@ function App() {
         authUser,
         setAuthBusy,
         setAuthStatus,
-        setAccountNickname,
         setNicknameSavedAt,
         setPlayerName,
         t,
