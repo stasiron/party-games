@@ -14,7 +14,6 @@ import {
     getPrivateWord,
 } from '../../lib/usePrivateGameState';
 import { useCategorySelection } from '../../lib/useCategorySelection';
-import ConfirmButton from '../../components/ConfirmButton';
 import GameRules from '../../components/GameRules';
 import GameRulesList from '../../components/GameRulesList';
 import SharedPhoneRoleReveal from '../../components/SharedPhoneRoleReveal';
@@ -363,18 +362,19 @@ function JustOne({
         return [...list, ...guestClueGivers];
     }, [iAmListener, clueGivers, myPlayerId, myGuests, clueGiverIds]);
 
-    const submitted = roomData.submitted || {};
+    const submitted = useMemo(() => roomData.submitted || {}, [roomData.submitted]);
     const submittedFingerprint = useMemo(() => JSON.stringify(submitted), [submitted]);
 
     const advanceInFlightRef = useRef(false);
     const quickResetInFlightRef = useRef(false);
+    const [quickResetInFlight, setQuickResetInFlight] = useState(false);
     const handledWonRoundRef = useRef(null);
     const phase = roomData.phase;
     const isPeeking = phase === JUST_ONE_PHASE_PEEKING;
     const isSubmitting = phase === JUST_ONE_PHASE_SUBMITTING;
     const isWon = phase === JUST_ONE_PHASE_WON;
     const roundNumber = roomData.roundNumber || 0;
-    const clueHistory = roomData.clueHistory || [];
+    const clueHistory = useMemo(() => roomData.clueHistory || [], [roomData.clueHistory]);
 
     const usedClueLabels = useMemo(
         () => getJustOneUsedClueLabels(clueHistory),
@@ -581,6 +581,7 @@ function JustOne({
     const quickResetWordAndRoles = useCallback(async () => {
         if (!isHost || quickResetInFlightRef.current) return false;
         quickResetInFlightRef.current = true;
+        setQuickResetInFlight(true);
         try {
             const categoryIdsRaw = Array.isArray(roomData.categoryIds) ? roomData.categoryIds : [];
             const wordsByCategory = impostorSection?.words ?? {};
@@ -632,6 +633,7 @@ function JustOne({
             return false;
         } finally {
             quickResetInFlightRef.current = false;
+            setQuickResetInFlight(false);
         }
     }, [
         isHost,
@@ -972,7 +974,7 @@ function JustOne({
                                 <button
                                     type="button"
                                     className="btn-impostor-discuss just-one-force-next-btn"
-                                    disabled={rtdbBusy || quickResetInFlightRef.current}
+                                    disabled={rtdbBusy || quickResetInFlight}
                                     onClick={() => void quickResetWordAndRoles()}
                                 >
                                     {t('gameUi.justOneQuickReset')}

@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 
 import { ref } from 'firebase/database';
 
-import { set, get, update } from '../../lib/rtdb';
+import { update } from '../../lib/rtdb';
 
 import { db } from '../../lib/firebase';
 
@@ -12,8 +12,6 @@ import { useLocale } from '../../locales/LocaleContext';
 import { useRoomGameState } from '../../lib/useRoomGameState';
 
 import { usePiGameSession } from '../../lib/usePiGameSession';
-
-import ConfirmButton from '../../components/ConfirmButton';
 
 import GameRules from '../../components/GameRules';
 import GameRulesList from '../../components/GameRulesList';
@@ -41,7 +39,6 @@ function Mafia({
     gameId = 'mafia',
     myPlayerId,
     tablePlayers = [],
-    isRoomLocked = false,
     roomId,
     shareOptions,
 }) {
@@ -154,7 +151,7 @@ function Mafia({
 
         return { mafia: 0, lekarz: 0, agent: 0, jester: 0, lovers: 0, obywatel: count };
 
-    }, [lobbyPlayers.length]);
+    }, [lobbyPlayers.length, mafiaSection?.presets]);
 
 
 
@@ -210,7 +207,7 @@ function Mafia({
             nextMap.set(role.id, role);
         }
         return nextMap;
-    }, []);
+    }, [mafiaSection?.roles]);
 
 
 
@@ -272,7 +269,7 @@ function Mafia({
     const myRoleInfo = useMemo(() => {
         const roleId = resolvePlayerRole(myPlayerId);
         return roleId ? roleById.get(roleId) || null : null;
-    }, [myData, myPlayerId, roleById, resolvePlayerRole]);
+    }, [myPlayerId, roleById, resolvePlayerRole]);
 
 
 

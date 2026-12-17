@@ -2,6 +2,7 @@ import { useState, useCallback, useMemo, useEffect } from 'react';
 import { ref } from 'firebase/database';
 import { set, get, update, isRtdbPermissionDenied } from '../../lib/rtdb';
 import { db } from '../../lib/firebase';
+import impostorFallback from '../../data/games/impostor.json';
 import { recordGameStarted } from '../../lib/appMetrics.js';
 import { getImpostorCategories, getCategoryLabel } from '../../lib/gameContentUtils';
 import { useLocale } from '../../locales/LocaleContext';
@@ -70,7 +71,11 @@ function Impostor({
     const [randomImpostorCount, setRandomImpostorCount] = useState(false);
     const [randomImpostorMaxCount, setRandomImpostorMaxCount] = useState(maxImpostors);
     const [showRole, setShowRole] = useState(false);
-    const [startErrorKey, setStartErrorKey] = useState('');
+    const [startErrorState, setStartErrorState] = useState({
+        key: '',
+        selectedCategories: null,
+        lobbyPlayerCount: 0,
+    });
 
     useEffect(() => {
         if (impostorCount <= maxImpostors) return undefined;
@@ -135,9 +140,16 @@ function Impostor({
         toggleId: toggleCategory,
     } = useCategorySelection(playableCategories, { lastPlayedCategoryIds });
 
-    useEffect(() => {
-        setStartErrorKey('');
-    }, [selectedCategories, lobbyPlayerCount]);
+    const setStartErrorKey = useCallback(
+        (key) => setStartErrorState({ key, selectedCategories, lobbyPlayerCount }),
+        [selectedCategories, lobbyPlayerCount]
+    );
+
+    const startErrorKey =
+        startErrorState.selectedCategories === selectedCategories &&
+        startErrorState.lobbyPlayerCount === lobbyPlayerCount
+            ? startErrorState.key
+            : '';
 
     const roleRevealEpoch = roomData.roleRevealEpoch ?? 0;
     const isLegacy = isLegacyImpostorState(roomData);
@@ -280,6 +292,7 @@ function Impostor({
         roomSettings.fairnessEnabled,
         roomId,
         tablePlayers,
+        setStartErrorKey,
     ]);
 
     const drawNextWord = useCallback(async () => {
@@ -363,6 +376,9 @@ function Impostor({
         playableCategories,
         roleRevealEpoch,
         impostorCount,
+        impostorSection?.words,
+        roomData.impostorId,
+        roomData.impostorIds,
         roomSettings.fairnessEnabled,
         roomId,
         tablePlayers,

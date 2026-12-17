@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo, useEffect } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { ref } from 'firebase/database';
 import { set, get, update, isRtdbPermissionDenied } from '../../lib/rtdb';
 import { db } from '../../lib/firebase';
@@ -51,6 +51,7 @@ import GameHostResetButton from '../../components/GameHostResetButton';
 import GameRoomExitBar from '../../components/GameRoomExitBar';
 
 const DEFAULT_SETTINGS = { orderingMode: DEFAULT_TOP_TEN_ORDERING_MODE };
+const EMPTY_SWAP_SELECTION = [];
 
 function shufflePlayerIds(playerIds) {
     const arr = [...playerIds];
@@ -69,7 +70,6 @@ function getPrivateRating(privateEntry) {
 function TopTen({
     isHost,
     canManageRoom = isHost,
-    hasAdminPowers = false,
     onLeave,
     gameId = 'top-ten',
     myPlayerId,
@@ -79,7 +79,7 @@ function TopTen({
     shareOptions,
 }) {
     const { gameContent, t } = useLocale();
-    const topTenSection = gameContent.topTen ?? {};
+    const topTenSection = useMemo(() => gameContent.topTen ?? {}, [gameContent.topTen]);
     const roomSettings = useRoomSettings(roomId, DEFAULT_SETTINGS);
 
     const playableCategories = useMemo(
@@ -95,13 +95,29 @@ function TopTen({
     );
 
     const [showSecret, setShowSecret] = useState(false);
-    const [startErrorKey, setStartErrorKey] = useState('');
-    const [swapSelection, setSwapSelection] = useState([]);
-    const [pickMoveIndex, setPickMoveIndex] = useState(null);
+    const [startErrorState, setStartErrorState] = useState({
+        key: '',
+        playableCategories: null,
+        lobbyPlayerCount: 0,
+    });
+    const [swapSelectionState, setSwapSelectionState] = useState({
+        key: '',
+        value: EMPTY_SWAP_SELECTION,
+    });
+    const [pickMoveState, setPickMoveState] = useState({
+        key: '',
+        value: null,
+    });
 
-    useEffect(() => {
-        setStartErrorKey('');
-    }, [playableCategories, lobbyPlayerCount]);
+    const setStartErrorKey = useCallback(
+        (key) => setStartErrorState({ key, playableCategories, lobbyPlayerCount }),
+        [playableCategories, lobbyPlayerCount]
+    );
+    const startErrorKey =
+        startErrorState.playableCategories === playableCategories &&
+        startErrorState.lobbyPlayerCount === lobbyPlayerCount
+            ? startErrorState.key
+            : '';
 
     const defaultRoomState = useMemo(
         () => ({
@@ -155,10 +171,44 @@ function TopTen({
         toggleId: toggleCategory,
     } = useCategorySelection(playableCategories, { lastPlayedCategoryIds });
 
-    useEffect(() => {
-        setSwapSelection([]);
-        setPickMoveIndex(null);
-    }, [roomData.phase, roomData.playerOrder, roomData.roleRevealEpoch, roomData.orderingTurnPlayerId]);
+    const orderingInteractionKey = `${roomData.phase ?? ''}|${
+        Array.isArray(roomData.playerOrder) ? roomData.playerOrder.join(',') : ''
+    }|${roomData.roleRevealEpoch ?? 0}|${roomData.orderingTurnPlayerId ?? ''}`;
+
+    const swapSelection =
+        swapSelectionState.key === orderingInteractionKey
+            ? swapSelectionState.value
+            : EMPTY_SWAP_SELECTION;
+
+    const pickMoveIndex =
+        pickMoveState.key === orderingInteractionKey
+            ? pickMoveState.value
+            : null;
+
+    const setSwapSelection = useCallback(
+        (nextOrUpdater) => {
+            setSwapSelectionState((prev) => {
+                const current =
+                    prev.key === orderingInteractionKey ? prev.value : EMPTY_SWAP_SELECTION;
+                const next =
+                    typeof nextOrUpdater === 'function' ? nextOrUpdater(current) : nextOrUpdater;
+                return { key: orderingInteractionKey, value: next };
+            });
+        },
+        [orderingInteractionKey]
+    );
+
+    const setPickMoveIndex = useCallback(
+        (nextOrUpdater) => {
+            setPickMoveState((prev) => {
+                const current = prev.key === orderingInteractionKey ? prev.value : null;
+                const next =
+                    typeof nextOrUpdater === 'function' ? nextOrUpdater(current) : nextOrUpdater;
+                return { key: orderingInteractionKey, value: next };
+            });
+        },
+        [orderingInteractionKey]
+    );
 
     const roleRevealEpoch = roomData.roleRevealEpoch ?? 0;
     const isLegacy = isLegacyTopTenState(roomData);
@@ -328,7 +378,7 @@ function TopTen({
                     : 'gameSetup.topTen.startError'
             );
         }
-    }, [selectedCategories, playableCategories, topTenSection, roomId, roomSettings.orderingMode, tablePlayers]);
+    }, [selectedCategories, playableCategories, topTenSection, roomId, roomSettings.orderingMode, tablePlayers, setStartErrorKey]);
 
     const drawNextWord = useCallback(async () => {
         const categoryIds =
@@ -395,6 +445,7 @@ function TopTen({
         roomId,
         orderingMode,
         tablePlayers,
+        setSwapSelection,
     ]);
 
     const startOrderingPhase = useCallback(async () => {
@@ -426,7 +477,7 @@ function TopTen({
         }
         setShowSecret(false);
         setSwapSelection([]);
-    }, [roomId, orderingMode, tablePlayers]);
+    }, [roomId, orderingMode, tablePlayers, setSwapSelection]);
 
     const setPhase = useCallback(
         (phase) => {
@@ -491,7 +542,7 @@ function TopTen({
             setSwapSelection([]);
             setPickMoveIndex(null);
         },
-        [activePlayerIds, myPlayerId, roomId]
+        [activePlayerIds, myPlayerId, roomId, setSwapSelection, setPickMoveIndex]
     );
 
     const advanceTurnOnly = useCallback(() => {
@@ -501,7 +552,7 @@ function TopTen({
         });
         setSwapSelection([]);
         setPickMoveIndex(null);
-    }, [activePlayerIds, myPlayerId, roomId]);
+    }, [activePlayerIds, myPlayerId, roomId, setSwapSelection, setPickMoveIndex]);
 
     const persistSharedOrderOnly = useCallback(
         (next) => {
@@ -558,6 +609,7 @@ function TopTen({
             persistIndividualOrder,
             persistSharedOrderOnly,
             advanceSharedTurn,
+            setPickMoveIndex,
         ]
     );
 
@@ -606,7 +658,7 @@ function TopTen({
                 return next;
             });
         },
-        [canEditSharedTurn, interactionKind, swapSelection, sharedPlayerOrder.length, performSwap]
+        [canEditSharedTurn, interactionKind, swapSelection, sharedPlayerOrder.length, performSwap, setSwapSelection]
     );
 
     const handlePickMovePlayer = useCallback(
@@ -614,7 +666,7 @@ function TopTen({
             if (!canEditSharedTurn || interactionKind !== 'turn-pick-move') return;
             setPickMoveIndex((prev) => (prev === index ? null : index));
         },
-        [canEditSharedTurn, interactionKind]
+        [canEditSharedTurn, interactionKind, setPickMoveIndex]
     );
 
     const finishPickMoveTurn = useCallback(() => {
@@ -646,7 +698,7 @@ function TopTen({
         setShowSecret(false);
         setSwapSelection([]);
         setPickMoveIndex(null);
-    }, [isLegacy, roomId, defaultRoomState]);
+    }, [isLegacy, roomId, defaultRoomState, setSwapSelection, setPickMoveIndex]);
 
     const renderSecretContent = (word, rating) => (
         <>

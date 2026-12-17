@@ -7,7 +7,6 @@ import { useRoomGameState } from '../../lib/useRoomGameState';
 import { usePiGameSession } from '../../lib/usePiGameSession';
 import { useRtdbSync } from '../../lib/useRtdbSync';
 import { useLocale } from '../../locales/LocaleContext';
-import ConfirmButton from '../../components/ConfirmButton';
 import GameRules from '../../components/GameRules';
 import GameRulesList from '../../components/GameRulesList';
 import { HostShareOptions } from '../../components/RoomInviteQR';
@@ -229,7 +228,7 @@ function Telepathy({
         ? isTelepathyAutoRoundEnabled(roomData)
         : lobbyAutoRound;
     const autoRoundCountdownRef = useRef(null);
-    const [autoRoundSecondsLeft, setAutoRoundSecondsLeft] = useState(0);
+    const [autoRoundCountdown, setAutoRoundCountdown] = useState({ round: -1, seconds: 0 });
 
     const participants = useMemo(
         () => getTablePlayers(tablePlayers).map((p) => ({ id: p.id, name: p.name })),
@@ -257,14 +256,14 @@ function Telepathy({
         return [...list, ...myGuests];
     }, [participants, myPlayerId, myGuests]);
 
-    const submitted = roomData.submitted || {};
-    const usedWords = roomData.usedWords || [];
+    const submitted = useMemo(() => roomData.submitted || {}, [roomData.submitted]);
+    const usedWords = useMemo(() => roomData.usedWords || [], [roomData.usedWords]);
     const phase = roomData.phase;
     const isSubmitting = phase === TELEPATHY_PHASE_SUBMITTING;
     const isWon = phase === TELEPATHY_PHASE_WON;
     const isRevealed = phase === TELEPATHY_PHASE_REVEALED;
     const showRevealScreen = isRevealed || isWon;
-    const revealedWords = roomData.revealedWords || {};
+    const revealedWords = useMemo(() => roomData.revealedWords || {}, [roomData.revealedWords]);
     const playerWordHistory = roomData.playerWordHistory || {};
     const roundNumber = roomData.roundNumber || 0;
 
@@ -373,18 +372,22 @@ function Telepathy({
         );
     }, [roomId, roundNumber, participantIds, syncOpts, phase]);
 
+    const autoRoundActive = isRevealed && !isWon && autoRound && isHost;
+    const initialAutoRoundSeconds = Math.ceil(TELEPATHY_AUTO_ROUND_DELAY_MS / 1000);
+    const autoRoundSecondsLeft = autoRoundActive
+        ? (autoRoundCountdown.round === roundNumber ? autoRoundCountdown.seconds : initialAutoRoundSeconds)
+        : 0;
+
     useEffect(() => {
-        if (!isRevealed || isWon || !autoRound || !isHost) {
-            setAutoRoundSecondsLeft(0);
+        if (!autoRoundActive) {
             return undefined;
         }
 
         const endsAt = Date.now() + TELEPATHY_AUTO_ROUND_DELAY_MS;
-        setAutoRoundSecondsLeft(Math.ceil(TELEPATHY_AUTO_ROUND_DELAY_MS / 1000));
 
         autoRoundCountdownRef.current = window.setInterval(() => {
             const left = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
-            setAutoRoundSecondsLeft(left);
+            setAutoRoundCountdown({ round: roundNumber, seconds: left });
         }, 1000);
 
         const timer = window.setTimeout(() => {
@@ -397,9 +400,9 @@ function Telepathy({
                 window.clearInterval(autoRoundCountdownRef.current);
                 autoRoundCountdownRef.current = null;
             }
-            setAutoRoundSecondsLeft(0);
+            setAutoRoundCountdown({ round: -1, seconds: 0 });
         };
-    }, [isRevealed, isWon, autoRound, isHost, roundNumber, nextRound]);
+    }, [autoRoundActive, roundNumber, nextRound]);
 
     useEffect(() => {
         if (!isHost || !isSubmitting || !roomId) return undefined;
