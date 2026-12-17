@@ -24,7 +24,7 @@ Poza zakresem: dzielenie dużych plików (App.jsx 1229 linii, CmsApp, JustOne, T
 
 ## 3. Atomic Implementation Steps
 
-- [ ] **Step 1:** Przywrócić właściwą talię „Kto najprędzej?”. W v1.9.8 (`25fe8b5`) plik został nadpisany treścią „Co wolisz?” (klucz `dilemmas` z parami a/b), a `getKtoNajpredzejCategories` oczekuje klucza `questions` — gra nie ma pytań. Odtworzyć plik z `git show 6a7c61b:src/data/games/kto-najpredzej.json` (kategorie `rozgrzewka`, `impreza`, `bez-hamulcow`, klucz `questions`). Jeśli `catalog.json` / `gameContentLoader.js` wymagają dodatkowych kategorii — nie dodawać, tylko zanotować w commicie. — `src/data/games/kto-najpredzej.json`
+- [x] **Step 1:** Przywrócić właściwą talię „Kto najprędzej?”. W v1.9.8 (`25fe8b5`) plik został nadpisany treścią „Co wolisz?” (klucz `dilemmas` z parami a/b), a `getKtoNajpredzejCategories` oczekuje klucza `questions` — gra nie ma pytań. Odtworzyć plik z `git show 6a7c61b:src/data/games/kto-najpredzej.json` (kategorie `rozgrzewka`, `impreza`, `bez-hamulcow`, klucz `questions`). Jeśli `catalog.json` / `gameContentLoader.js` wymagają dodatkowych kategorii — nie dodawać, tylko zanotować w commicie. — `src/data/games/kto-najpredzej.json`
   *Agent:* claude-sonnet
   *Depends on:* none
   *Verify:* `node -e "const a=require('./src/data/games/kto-najpredzej.json'),b=require('./src/data/games/who-would-rather.json');if(!a.questions||a.dilemmas||JSON.stringify(a)===JSON.stringify(b))process.exit(1)" && npm run build`
