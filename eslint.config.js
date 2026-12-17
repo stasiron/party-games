@@ -17,5 +17,26 @@ export default defineConfig([
       globals: globals.browser,
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
+    rules: {
+      'react-refresh/only-export-components': [
+        'warn',
+        {
+          allowConstantExport: true,
+          allowExportNames: ['useRoom', 'useRoomPlayers', 'useLocale', 'useLocaleOptional'],
+        },
+      ],
+    },
+  },
+  {
+    // Node-owned files: config, scripts and Raspberry Pi tooling.
+    files: ['vite.config.js', 'eslint.config.js', 'scripts/**/*.{js,cjs,mjs}', 'pi/**/*.{js,cjs,mjs}'],
+    languageOptions: {
+      globals: { ...globals.node },
+    },
+  },
+  {
+    // Entry point has no exports by design.
+    files: ['src/main.jsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
   },
 ])

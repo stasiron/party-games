@@ -29,7 +29,7 @@ Poza zakresem: dzielenie dużych plików (App.jsx 1229 linii, CmsApp, JustOne, T
   *Depends on:* none
   *Verify:* `node -e "const a=require('./src/data/games/kto-najpredzej.json'),b=require('./src/data/games/who-would-rather.json');if(!a.questions||a.dilemmas||JSON.stringify(a)===JSON.stringify(b))process.exit(1)" && npm run build`
 
-- [ ] **Step 2:** Konfiguracja ESLint: (a) globale `node` dla `vite.config.js`, `eslint.config.js`, `scripts/**`, `pi/**/*.{js,cjs,mjs}` (usuwa `no-undef: process`); (b) `react-refresh/only-export-components` z `allowConstantExport: true` i `allowExportNames` dla hooków/stałych eksportowanych z `src/context/RoomContext.jsx`, `src/context/RoomPlayersContext.jsx`, `src/locales/LocaleContext.jsx`; wyłączenie reguły dla `src/main.jsx` (entry bez eksportów). Nie przenosić kodu między plikami. — `eslint.config.js`
+- [x] **Step 2:** Konfiguracja ESLint: (a) globale `node` dla `vite.config.js`, `eslint.config.js`, `scripts/**`, `pi/**/*.{js,cjs,mjs}` (usuwa `no-undef: process`); (b) `react-refresh/only-export-components` z `allowConstantExport: true` i `allowExportNames` dla hooków/stałych eksportowanych z `src/context/RoomContext.jsx`, `src/context/RoomPlayersContext.jsx`, `src/locales/LocaleContext.jsx`; wyłączenie reguły dla `src/main.jsx` (entry bez eksportów). Nie przenosić kodu między plikami. — `eslint.config.js`
   *Agent:* claude-sonnet
   *Depends on:* none
   *Verify:* `npx eslint vite.config.js src/main.jsx src/context src/locales/LocaleContext.jsx 2>&1 | grep -E "no-undef|only-export-components" ; test $? -eq 1`
